@@ -8,6 +8,8 @@ import pe.tecsup.project.lms.user_service.infrastructure.persistence.entity.User
 import pe.tecsup.project.lms.user_service.infrastructure.persistence.mapper.UserMapper;
 import pe.tecsup.project.lms.user_service.infrastructure.persistence.repository.UserJpaRepository;
 
+import java.util.Optional;
+
 @Component
 @RequiredArgsConstructor
 public class UserRepositoryAdapter implements UserRepository {
@@ -19,5 +21,14 @@ public class UserRepositoryAdapter implements UserRepository {
         UserEntity entity = userJpaRepository.save(UserMapper.toEntity(user));
 
         return UserMapper.toDomain(entity);
+    }
+
+    @Override
+    public User findById(Long id) {
+        Optional<UserEntity> entity = userJpaRepository.findById(id);
+
+        if (entity.isEmpty()) throw new IllegalArgumentException("User " + id + "not found");
+
+        return UserMapper.toDomain(entity.get());
     }
 }
